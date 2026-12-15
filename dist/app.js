@@ -56,10 +56,12 @@ function startBreath(){
 
 function save(){rememberRange();try{localStorage.setItem('vocal-paper-v1',JSON.stringify(s))}catch{}}
 async function initAudio(loadPiano=true){
- if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=s.volume/100;const compressor=ctx.createDynamicsCompressor();compressor.threshold.value=-15;master.connect(compressor);compressor.connect(ctx.destination);piano=new SamplePiano(ctx,master);metroGain=ctx.createGain();metroGain.gain.value=s.metronome?.32:0;metroGain.connect(master)}
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=s.volume/100;loudChain(ctx,master);piano=new SamplePiano(ctx,master);metroGain=ctx.createGain();metroGain.gain.value=s.metronome?.32:0;metroGain.connect(master)}
  refreshMetronome();await ctx.resume();
  if(loadPiano&&piano.buffers.size!==17)await piano.load();
 }
+// Louder piano: gentle compression, +6 dB make-up gain, then a fast limiter so chords and 250% volume do not clip.
+function loudChain(ctx,input){const set=(p,v)=>{if(p)p.value=v};const comp=ctx.createDynamicsCompressor();set(comp.threshold,-14);set(comp.knee,6);set(comp.ratio,3);set(comp.attack,.004);set(comp.release,.2);const makeup=ctx.createGain();makeup.gain.value=2;const limit=ctx.createDynamicsCompressor();set(limit.threshold,-1.5);set(limit.knee,0);set(limit.ratio,20);set(limit.attack,.001);set(limit.release,.08);input.connect(comp);comp.connect(makeup);makeup.connect(limit);limit.connect(ctx.destination)}
 function tone(n,time,duration,velocity=.55,release=.28,offset=0){if(!ctx)return;const source=piano.play(n,time,duration,velocity,release,offset);voices.push(source);source.addEventListener('ended',()=>{voices=voices.filter(v=>v!==source)},{once:true})}
 function clickBeat(time){
  const click=ctx.createOscillator(),gain=ctx.createGain();click.type='sine';click.frequency.value=1200;

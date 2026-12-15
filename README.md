@@ -1,6 +1,6 @@
 # Vocal Exercises
 
-A piano-backed practice app with 172 exercises and the Voice 30 guided routine. All seven practice areas share dark, raised clay controls and the locally bundled Nunito typeface.
+A piano-backed practice app with 172 exercises in six practice areas. The look follows the Grade 5 deck style: one solid color fills each screen, content sits on off-white clay blocks, and headings sit on a deep ink pill in that color. The **Night** switch in the header changes every screen to a deep canvas in the same color; the choice is saved in this browser. The app uses the locally bundled Nunito typeface.
 
 ## Practice
 
@@ -8,19 +8,17 @@ General Warmups has six technique-based banks: Fundamentals, Intervals, Agility,
 
 Select an exercise and range, then press Play. Exercises move chromatically through the range. General Warmups uses G2–C5 for Baritone and C3–E5 for Tenor. Training sections use focus-specific presets, with separate remembered adjustments by voice type. Belting adjustments stop at C5. These are app presets, not an assessment of your voice.
 
-Volume defaults to 100%, with a maximum of 250%. Existing deliberate volume choices are retained. Six guided Breath & Sustain exercises use seconds or four-beat bars with optional clicks, three rounds and recovery phases, without piano or key changes.
+Volume defaults to 100%, with a maximum of 250%. Each piano sample is matched to the same peak level at playback, then a gentle compressor, +6 dB make-up gain, and a limiter make the piano much louder without clipping. Existing deliberate volume choices are retained. Six guided Breath & Sustain exercises use seconds or four-beat bars with optional clicks, three rounds and recovery phases, without piano or key changes.
 
 Controls include live tempo, metronome, direction, repeats, hold key, sing together or listen-and-echo, breathing gap, and volume. A sustained chord introduces each key. Piano keys also respond to A W S E D F T G Y H U J K. Preferences stay in browser-local storage. No account, microphone, recordings, analytics, or backend is required.
 
 The training studies use common vocal tasks with original note arrangements and instructions. They are not song transcriptions or branded routines. Belting focuses on moderate-volume foundations. Choose a comfortable range for each task. See [practice notes and references](dist/practice-notes.html).
 
-## Voice 30
-
-[Voice 30](dist/voice-30.html) offers Full (30 min), Short (13 min), and Custom. Custom plays your selected phases in routine order and shows their total time. Use **Skip step** for the next drill or **Jump to phase** to move forward or back within the session. Tap **Play pattern** for the current drill. Pitched drills stay within the selected range. A pattern wider than the range stays silent. Switching away pauses the routine and stops sound.
-
-The weekly goal counts four fully timed, full-length sessions, starting Monday in local time. Short, custom, and manually shortened sessions can also be logged. Jumping between phases records the session as Partial. Stop discards the session. The two-minute water break begins at check-in. Tension ratings and notes stay in this browser.
-
 The interface uses a local Latin subset of [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito), distributed under the [SIL Open Font License](dist/fonts/Nunito-OFL.txt).
+
+## Section links
+
+`index.html#warmups`, `#chest`, `#mix`, `#head`, `#belt`, and `#breath` open that section directly. The iOS Home Screen widget uses these links.
 
 ## Run locally
 
