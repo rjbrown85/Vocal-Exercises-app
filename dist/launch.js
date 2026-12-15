@@ -32,3 +32,18 @@ document.querySelectorAll('[data-training]').forEach(button=>{
   selectBank(button.dataset.training);
  };
 });
+
+// Links such as index.html#chest open one section directly (used by the Home Screen widget).
+(() => {
+ const targets={warmups:'general-warmups',chest:'training-chest',mix:'training-mix',head:'training-head',belt:'training-belt',breath:'training-breath'};
+ function open(){
+  const id=targets[location.hash.slice(1)];if(!id)return;
+  const splash=document.getElementById('splash');
+  document.body.classList.remove('booting');document.querySelector('main').inert=false;splash.hidden=true;
+  for(const s of ['home','practice'])document.getElementById(s).hidden=true;
+  document.getElementById('landing').hidden=false;
+  document.getElementById(id).click();
+  history.replaceState(null,'',location.pathname+location.search);
+ }
+ open();
+})();

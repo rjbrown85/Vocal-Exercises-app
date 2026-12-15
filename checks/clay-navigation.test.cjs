@@ -10,7 +10,7 @@ const { createServer } = require('node:http');
 const chrome = 'google-chrome';
 const hasChrome = process.platform === 'linux' && spawnSync(chrome, ['--version']).status === 0;
 
-test('seven responsive tiles, player shortcuts, and custom phase navigation in Chrome', {
+test('six responsive tiles, night switch, and section links in Chrome', {
   skip: hasChrome ? false : 'Requires the Linux Chrome used by the Pages runner'
 }, async t => {
   const root = path.resolve(__dirname, '..');
