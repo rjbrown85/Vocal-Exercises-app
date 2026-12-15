@@ -57,6 +57,8 @@
     one('back').click();
     await navigate(() => { frame.src = '../dist/index.html?open#mix'; });
     assert(!one('practice').hidden && one('category-title').textContent === 'Mix', 'Link to a section did not open it');
+    await navigate(() => { frame.src = '../dist/index.html?bank#agility'; });
+    assert(!one('practice').hidden && one('category-title').textContent === 'Agility', 'Link to a warmup bank did not open it');
     assert(one('landing').children.length === 6, 'Expected six choices');
     result.textContent = 'Passed';
   } catch (err) { result.textContent = String(err.stack || err); }

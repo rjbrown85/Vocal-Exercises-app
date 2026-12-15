@@ -18,7 +18,7 @@ The interface uses a local Latin subset of [Nunito](https://github.com/google/fo
 
 ## Section links
 
-`index.html#warmups`, `#chest`, `#mix`, `#head`, `#belt`, and `#breath` open that section directly. The iOS Home Screen widget uses these links.
+`index.html#warmups`, `#chest`, `#mix`, `#head`, `#belt`, and `#breath` open that section directly. Warmup banks open the same way: `#fundamentals`, `#intervals`, `#agility`, `#pentatonic`, `#major-runs`, `#other-scales`. The iOS Home Screen widget uses these links.
 
 ## Run locally
 
