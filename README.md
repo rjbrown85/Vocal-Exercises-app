@@ -1,10 +1,10 @@
 # Vocal Exercises
 
-A piano-backed practice app with 172 exercises in six practice areas. The look follows the Grade 5 deck style: one solid color fills each screen, content sits on off-white clay blocks, and headings sit on a deep ink pill in that color. The **Night** switch in the header changes every screen to a deep canvas in the same color; the choice is saved in this browser. The app uses the locally bundled Nunito typeface.
+A piano-backed practice app with 168 exercises in six practice areas. The look follows the Grade 5 deck style: one solid color fills each screen, content sits on off-white clay blocks, and headings sit on a deep ink pill in that color. The **Night** switch in the header changes every screen to a deep canvas in the same color; the choice is saved in this browser. The app uses the locally bundled Nunito typeface.
 
 ## Practice
 
-General Warmups has six technique-based banks: Fundamentals, Intervals, Agility, Pentatonic Runs, Major Scale Runs, and Other Scales. Former genre studies retain their notes and rhythms and are organized by pitch content. Agility includes longer patterns and eight short ornaments, turns, trills, and grace-note approaches. Chest Voice, Mix, Head Voice & Falsetto, Belting, and Breath & Sustain add 10 exercises each, with 11 in Breath & Sustain.
+General Warmups has six technique-based banks: Fundamentals, Intervals, Agility, Pentatonic Runs, Major Scale Runs, and Other Scales. Former genre studies retain their notes and rhythms and are organized by pitch content. Agility runs flow from start to end with no break in the middle, plus eight short ornaments, turns, trills, and grace-note approaches. Major Scale Runs includes major arpeggio runs (to the 12th and back, triplet groups, and from the top), and Pentatonic Runs includes the Millennial Whoop (5 and 3 back and forth). Chest Voice, Mix, Head Voice & Falsetto, Belting, and Breath & Sustain add 10 exercises each, with 11 in Breath & Sustain.
 
 Pick an exercise from the list beside the player (above it on phones; the list scrolls on its own), choose a range, then press Play. The piano starts loading as soon as a section opens. Exercises move chromatically through the range. General Warmups uses G2–C5 for Baritone and C3–E5 for Tenor. Training sections use focus-specific presets, with separate remembered adjustments by voice type. Belting adjustments stop at C5. These are app presets, not an assessment of your voice.
 
@@ -50,4 +50,4 @@ Source recording: [Salamander Grand Piano V3](https://archive.org/details/Salama
 
 No license for the application source is granted by the sample license.
 
-Slides in Intervals and bends in Agility use a continuous sine synth, with piano cue chords. Changing tempo restarts the current pitched run in the same key when the tempo gesture ends. The open sustain timer counts elapsed seconds until Stop, without a target duration or microphone recording.
+Changing tempo restarts the current pitched run in the same key when the tempo gesture ends. The open sustain timer counts elapsed seconds until Stop, without a target duration or microphone recording.
