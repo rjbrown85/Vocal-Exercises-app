@@ -197,3 +197,68 @@ body:has(#practice:not([hidden])) { --canvas: var(--accent) }
   .exercise-app .mast h1 { font-size: 17px !important; gap: 8px }
   .exercise-app .brand-note { width: 34px !important; height: 34px !important }
 }
+
+/* ---------- Exercise list beside the player ---------- */
+.exercise-app .exercise-trigger { display: none !important }
+.exercise-name { margin: 0 0 6px; font-size: clamp(21px, 2.2vw, 26px); font-weight: 900; line-height: 1.2; color: var(--ink) }
+.practice-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start }
+.exercise-list {
+  display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px 10px 16px 6px; margin: -6px -10px 0 -6px; scroll-snap-type: y proximity;
+  -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.exercise-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; flex: none;
+  padding: 10px 14px 10px 10px; border-radius: 18px; text-align: left; scroll-snap-align: start;
+  background: var(--clay-face); color: var(--ink); box-shadow: var(--clay-control);
+  font: inherit; font-size: 16px; font-weight: 750; line-height: 1.25;
+  transition: transform .12s ease, background-color .2s ease;
+}
+:root[data-theme="light"] .exercise-item { border: 1.25px solid #ffffffa6 }
+:root[data-theme="dark"] .exercise-item { border: 1px solid #ffffff12 }
+.exercise-item .n {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 11px;
+  font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums;
+  background: var(--tint-well); color: var(--head-ink); box-shadow: inset 0 2px 4px #0000001f;
+}
+.exercise-item .label { min-width: 0 }
+.exercise-item:active { transform: scale(.98) }
+.exercise-app .exercise-item:hover { background: var(--clay-face); filter: brightness(1.03) }
+.exercise-item[aria-current="true"], .exercise-app .exercise-item[aria-current="true"]:hover {
+  background: var(--head-ink); color: #fff; box-shadow: var(--accent-shadow);
+}
+:root[data-theme="dark"] .exercise-item[aria-current="true"] { color: #1a1a1a }
+.exercise-item[aria-current="true"] .n { background: #ffffff2e; color: inherit; box-shadow: none }
+/* Phones: the list sits above the player and scrolls up and down on its own. */
+@media (max-width: 699px) {
+  .exercise-list { max-height: 196px; margin-bottom: 0 }
+  .exercise-item { min-height: 48px; font-size: 15px }
+}
+/* Wider screens: list on the left, player card on the right. */
+@media (min-width: 700px) {
+  .exercise-app main:has(#practice:not([hidden])) { max-width: 1320px }
+  .practice-body { grid-template-columns: minmax(210px, 270px) minmax(0, 1fr); gap: 22px }
+  .exercise-list { position: sticky; top: 16px; max-height: calc(100svh - 190px) }
+}
+
+/* ---------- Smoother motion on phones ---------- */
+/* Solid colors switch at once: a fading full-page background repaints every frame. */
+.exercise-app, :root[data-theme] body { transition: none !important }
+* { -webkit-backdrop-filter: none !important; backdrop-filter: none !important }
+main.nav-anim > header { animation: none !important }
+main.nav-anim[data-nav=forward] > section:not([hidden]) { animation: nav-in-right .24s cubic-bezier(.2,.8,.2,1) both !important; will-change: transform, opacity }
+main.nav-anim[data-nav=back] > section:not([hidden]) { animation: nav-in-left .24s cubic-bezier(.2,.8,.2,1) both !important; will-change: transform, opacity }
+@keyframes nav-in-right { from { opacity: 0; transform: translate3d(16px,0,0) } to { opacity: 1; transform: none } }
+@keyframes nav-in-left { from { opacity: 0; transform: translate3d(-16px,0,0) } to { opacity: 1; transform: none } }
+@media (max-width: 699px) {
+  /* Smaller blurs are much cheaper to paint while things move. */
+  :root[data-theme="light"] body {
+    --clay-raised: 0 6px 12px -4px color-mix(in srgb, var(--shadow) 55%, transparent), inset -2px -3px 5px #0000001a, inset 1px 1px 3px #ffffffd9;
+    --clay-control: 0 3px 7px -3px color-mix(in srgb, var(--shadow) 50%, transparent), inset -1px -2px 4px #00000014, inset 1px 1px 2px #ffffffd9;
+  }
+  #landing .training-card, #home .banks button, .exercise-item { transition: transform .12s ease }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.nav-anim > section:not([hidden]) { animation: none !important }
+}
+.exercise-app :is(#category-title, #warmups-title):focus { outline: none }

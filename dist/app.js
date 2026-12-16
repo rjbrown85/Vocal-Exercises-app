@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),M=Vocal;
-const defaults={bank:'fundamentals',id:'f1',low:43,high:72,preset:'baritone',direction:'back',tempo:120,rhythm:'original',playback:'together',scale:'auto',start:'auto',repeats:1,gap:0,volume:100,metronome:false,flowVersion:3};
+const defaults={bank:'fundamentals',id:'f1',low:43,high:72,preset:'baritone',direction:'back',tempo:150,rhythm:'original',playback:'together',scale:'auto',start:'auto',repeats:1,gap:0,volume:100,metronome:false,flowVersion:3};
 let s={...defaults};try{const saved=JSON.parse(localStorage.getItem('vocal-paper-v1')||'{}');s={...s,...saved,flowVersion:saved.flowVersion}}catch{}
 // Migrate the old default, while preserving deliberate volume choices (including mute).
 if(s.volumeVersion!==1){if(s.volume===65)s.volume=100;s.volumeVersion=1;}
@@ -16,7 +16,7 @@ s.metronome=Boolean(s.metronome);
 for(const [key,options] of Object.entries({direction:['up','down','back'],rhythm:['original','even'],playback:['together','echo'],scale:['auto','major','minor']}))if(!options.includes(s[key]))s[key]=defaults[key];
 s.bank='fundamentals';s.id='f1';s.start='auto';s.tempo=120;
 if(!M.exercises.some(e=>e.id===s.id&&e.bank===s.bank))s={...defaults};
-for(const [k,min,max] of [['low',36,83],['high',37,84],['tempo',40,240],['volume',0,250],['gap',0,6],['repeats',1,4]])s[k]=Math.min(max,Math.max(min,Number.isFinite(Number(s[k]))?Number(s[k]):defaults[k]));
+for(const [k,min,max] of [['low',36,83],['high',37,84],['tempo',40,280],['volume',0,250],['gap',0,6],['repeats',1,4]])s[k]=Math.min(max,Math.max(min,Number.isFinite(Number(s[k]))?Number(s[k]):defaults[k]));
 if(s.low>=s.high){s.low=43;s.high=72}
 let phraseClock=null,piano,metroGain,starting=false,ctx,master,voices=[],timers=[],running=false,token=0,pending=false,roots=[],pos=0,repeat=0,rootNote=48,holding=false,awake=null;
 const exercise=()=>M.exercises.find(e=>e.id===s.id);
@@ -27,7 +27,8 @@ let breathRunner=null;
 function rememberRange(){s.rangeProfiles[M.rangeGroup(s.bank)+':'+s.voiceType]={low:s.low,high:s.high,preset:s.preset};}
 function selectBank(bank){
  rememberRange();const e=M.exercises.find(e=>e.bank===bank);
- change({bank,id:e.id,tempo:120,start:'auto',...M.storedRange(bank,s.voiceType,s.rangeProfiles[M.rangeGroup(bank)+':'+s.voiceType])});
+ s.bankTempo={...(s.bankTempo||{}),[s.bank]:s.tempo};const tempo=Math.min(280,Math.max(40,Number(s.bankTempo[bank])||(bank==='breath'?120:150)));
+ change({bank,id:e.id,tempo,start:'auto',...M.storedRange(bank,s.voiceType,s.rangeProfiles[M.rangeGroup(bank)+':'+s.voiceType])});
  showPractice();
 }
 function choosePreset(preset){
@@ -56,10 +57,14 @@ function startBreath(){
 
 function save(){rememberRange();try{localStorage.setItem('vocal-paper-v1',JSON.stringify(s))}catch{}}
 async function initAudio(loadPiano=true){
- if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=s.volume/100;loudChain(ctx,master);piano=new SamplePiano(ctx,master);metroGain=ctx.createGain();metroGain.gain.value=s.metronome?.32:0;metroGain.connect(master)}
- refreshMetronome();await ctx.resume();
+ makeAudio();refreshMetronome();await ctx.resume();
  if(loadPiano&&piano.buffers.size!==17)await piano.load();
 }
+function makeAudio(){
+ if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=s.volume/100;loudChain(ctx,master);piano=new SamplePiano(ctx,master);metroGain=ctx.createGain();metroGain.gain.value=s.metronome?.32:0;metroGain.connect(master)}
+}
+// Load the piano while the person picks an exercise, so Play starts at once.
+function preloadPiano(){try{makeAudio();if(piano.buffers.size!==17)piano.load().catch(()=>{})}catch{}}
 // Louder piano: gentle compression, +6 dB make-up gain, then a fast limiter so chords and 250% volume do not clip.
 function loudChain(ctx,input){const set=(p,v)=>{if(p)p.value=v};const comp=ctx.createDynamicsCompressor();set(comp.threshold,-14);set(comp.knee,6);set(comp.ratio,3);set(comp.attack,.004);set(comp.release,.2);const makeup=ctx.createGain();makeup.gain.value=2;const limit=ctx.createDynamicsCompressor();set(limit.threshold,-1.5);set(limit.knee,0);set(limit.ratio,20);set(limit.attack,.001);set(limit.release,.08);input.connect(comp);comp.connect(makeup);makeup.connect(limit);limit.connect(ctx.destination)}
 function tone(n,time,duration,velocity=.55,release=.28,offset=0){if(!ctx)return;const source=piano.play(n,time,duration,velocity,release,offset);voices.push(source);source.addEventListener('ended',()=>{voices=voices.filter(v=>v!==source)},{once:true})}
@@ -101,7 +106,7 @@ async function play(){
 function runPhrase(cue=false,anchor=null,resume=null){if(!running)return;if(pending&&!resume){pending=false;drawContour();resetRoute();$('message').textContent='';cue=true}const config=resume?.config??{...s},e=resume?.exercise??exercise(),mode=resume?.mode??(scale()==='auto'?e.scale:scale()),notes=M.offsets(e,mode).map(n=>n+rootNote),beat=60/s.tempo,durations=e.degrees.map((_,i)=>config.rhythm==='original'&&e.rhythm?e.rhythm[i]:i===e.degrees.length-1?2:1),t=token,lead=cue?beat*2:0,off=0;let at=lead+off;const base=anchor??ctx.currentTime+.06,echo=config.playback==='echo',gap=config.gap*beat;phraseClock={base,beat,cue,config,exercise:e,mode};const schedule=(seconds,fn,t)=>{const delay=base+seconds-ctx.currentTime;if(delay<=0&&resume)fn();else later(delay,fn,t)};const playNote=(n,start,duration,velocity,release)=>{const elapsed=Math.max(0,ctx.currentTime-start);if(elapsed>=duration+release)return;const releaseElapsed=Math.max(0,elapsed-duration),remaining=Math.max(0,duration-elapsed),level=velocity*Math.pow(.0001/Math.max(.001,velocity*.85),releaseElapsed/release);tone(n,Math.max(start,ctx.currentTime),remaining,level,release-releaseElapsed,elapsed)};updateKey();if(cue){$('phase').textContent='KEY CHORD';for(const interval of (e.chord||[0,mode==='minor'?3:4,7]))playNote(rootNote+interval,base,lead+off+beat*.35,.13,.65)}schedule(at,()=>{$('phase').textContent=echo?'LISTEN':'SING'},t);
 const phraseEnd=at+durations.reduce((sum,d,i)=>sum+(d+(e.restAfter?.[i]||0))*beat,0),transition=Math.ceil((phraseEnd-1e-8)/beat)*beat+gap;const timings=[];if(e.glide){const source=SlideSynth.play(ctx,master,notes,durations.map(d=>d*beat),base+at,echo?0:transition-phraseEnd);voices.push(source);source.addEventListener('ended',()=>{voices=voices.filter(v=>v!==source)},{once:true})}notes.forEach((n,i)=>{const dur=durations[i]*beat;timings.push(at);const feel=M.articulation(e,i,dur,config.rhythm);if(i===notes.length-1&&!echo){feel.duration=transition-at;feel.release=.18}if(!e.glide)playNote(n,base+at,feel.duration,feel.velocity,feel.release);schedule(at,()=>highlight(n,i),t);at+=dur+(e.restAfter?.[i]||0)*beat;});schedule(echo?at:transition,()=>highlight(null),t);if(echo){const phraseStart=lead+off,phraseLength=at-phraseStart,echoStart=at+beat;schedule(at,()=>{$('phase').textContent='YOUR TURN IN ONE BEAT'},t);schedule(echoStart,()=>{$('phase').textContent='YOUR TURN'},t);timings.forEach((time,i)=>schedule(echoStart+time-phraseStart,()=>highlight(notes[i],i),t));at=echoStart+phraseLength;schedule(at,()=>highlight(null),t)}schedule(at,()=>{$('phase').textContent='BREATHE'},t);const total=Math.ceil((at-1e-8)/beat)*beat+gap;for(let tick=0;tick<total-1e-8;tick+=beat){if(base+tick>=ctx.currentTime)clickBeat(base+tick);}schedule(total-.08,()=>{if(pending){runPhrase(true,base+total);return}repeat++;if(!holding&&repeat>=s.repeats){repeat=0;if(pos>=roots.length-1){later(.28,finish,t);return}pos++;rootNote=roots[pos];keyboard();runPhrase(true,base+total);return}runPhrase(false,base+total)},t)}
 function setTempo(value){
- const tempo=Math.max(40,Math.min(240,Number(value)));if(!Number.isFinite(tempo))return;
+ const tempo=Math.max(40,Math.min(280,Number(value)));if(!Number.isFinite(tempo))return;
  if(typeof isTimed==='function'&&isTimed()){s.tempo=tempo;breathRunner?.setTempo(tempo);$('tempo').value=tempo;$('tempoValue').innerHTML=`${tempo} <small>BPM</small>`;save();return;}
  const clock=phraseClock,now=ctx?.currentTime,position=running&&clock?(now-clock.base)/clock.beat:null;
  if(typeof tempoScrub!=='undefined'&&tempoScrub.active){tempoScrub.update(tempo);return}
@@ -125,7 +130,7 @@ document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{choosePrese
 
 function showPractice(){
  $('landing').hidden=true;
- $('home').hidden=true;$('practice').hidden=false;slideIn('forward');
+ $('home').hidden=true;$('practice').hidden=false;slideIn('forward');preloadPiano();
  $('category-title').focus({preventScroll:true});window.scrollTo(0,0);
 }
 // Restart a short slide-and-fade on the screen that just appeared.

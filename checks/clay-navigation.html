@@ -51,6 +51,13 @@
     one('general-warmups').click();
     doc().querySelector('[data-bank="intervals"]').click();
     assert(!one('practice').hidden && one('category-title').textContent === 'Intervals', 'Warmup player did not open');
+    await new Promise(r => setTimeout(r, 0));
+    const items = one('exercise-list').querySelectorAll('.exercise-item');
+    assert(items.length === one('exercise').options.length && items.length > 1, 'Exercise list does not match the exercises');
+    items[1].click();
+    assert(one('exercise').value === items[1].dataset.value && items[1].getAttribute('aria-current') === 'true', 'List did not choose the exercise');
+    assert(one('exercise-name').textContent === items[1].textContent.replace(/^\d+/, ''), 'Card title did not follow the list');
+    assert(one('tempo').max === '280', 'Tempo does not reach 280');
     one('back').click(); one('home-back').click();
     one('training-chest').click();
     assert(!one('practice').hidden && one('category-title').textContent === 'Chest Voice', 'Chest Voice did not open');
