@@ -28,6 +28,7 @@ Object.assign(make("i9","intervals","Major sixth",[1, 1, 1, 1, 1],"Sing \u201coo
 Object.assign(make("i10","intervals","Minor seventh",[1, 1, 1, 1, 1],"Sing \u201coo\u201d from the lower note to the upper note and back. Listen for the distance.",[1, 1, 1, 1, 2]),{semitones:[0, 10, 0, 10, 0]}),
 Object.assign(make("i11","intervals","Major seventh",[1, 1, 1, 1, 1],"Sing \u201coo\u201d from the lower note to the upper note and back. Listen for the distance.",[1, 1, 1, 1, 2]),{semitones:[0, 11, 0, 11, 0]}),
 Object.assign(make("i12","intervals","Octave",[1, 1, 1, 1, 1],"Sing \u201coo\u201d from the lower note to the upper note and back. Listen for the distance.",[1, 1, 1, 1, 2]),{semitones:[0, 12, 0, 12, 0]}),
+Object.assign(make("i13","intervals","Gen Alpha melody",[1,1,1,1,1,1,1,1],"Sing \u201coo\u201d or \u201cah.\u201d Start high and drop down, two times. Then start a little lower and drop down, two times.",[.5,1,.5,1,.5,1,.5,2],"major"),{semitones:[5,-1,5,-1,4,-3,4,-3]}),
 make("rk1","rock","Power-fifth call",[1, 5, 5, 4, 3, 1],"Use a clear, comfortable tone. These patterns do not require rasp or distortion.",[1, 0.5, 0.5, 1, 1, 2],"major"),
 make("rk2","rock","Minor pentatonic climb",[1, 3, 4, 5, 7, 5, 4, 3, 1],"Use a clear, comfortable tone. These patterns do not require rasp or distortion.",[0.5, 0.5, 0.5, 0.5, 1, 0.5, 0.5, 1, 2],"minor"),
 make("rk3","rock","Repeated-note drive",[3, 3, 3, 5, 4, 3, 2, 1],"Use a clear, comfortable tone. These patterns do not require rasp or distortion.",[0.5, 0.5, 1, 0.5, 0.5, 1, 1, 2],"major"),
